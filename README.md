@@ -1,16 +1,18 @@
-# React + Vite
+# 简化版项目管理页面
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+这是一个单文件版本的项目管理页面，核心代码在 `index.html`。
 
-Currently, two official plugins are available:
+## 预览方式
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+### 方式 1：Desktop 中直接打开
+- 在 Desktop 文件浏览器中打开 `/workspace/index.html`。
 
-## React Compiler
+### 方式 2：用临时静态服务预览（推荐）
+在终端执行：
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd /workspace
+python3 -m http.server 5173
+```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+然后在预览端口中打开 `5173` 即可。
