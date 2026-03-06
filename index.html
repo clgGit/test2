@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>项目管理 - 简化版</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Microsoft YaHei", Arial, sans-serif;
+        background: #f5f7fb;
+        color: #222;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 28px auto;
+        padding: 0 14px;
+      }
+      h1 {
+        margin: 0 0 14px;
+        font-size: 26px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e6e8ef;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      input,
+      button,
+      select {
+        font-size: 14px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #d8dce8;
+      }
+      input {
+        flex: 1;
+      }
+      button {
+        cursor: pointer;
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #fff;
+      }
+      .stats {
+        margin: 8px 0 12px;
+        color: #667085;
+        font-size: 14px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #edf1f7;
+        text-align: left;
+        padding: 10px 8px;
+        font-size: 14px;
+      }
+      th {
+        color: #667085;
+        background: #fafbff;
+      }
+      .tag {
+        border-radius: 999px;
+        padding: 3px 9px;
+        color: #fff;
+        font-size: 12px;
+      }
+      .planning { background: #d97706; }
+      .active { background: #16a34a; }
+      .blocked { background: #dc2626; }
+      .done { background: #4b5563; }
+      .link-btn {
+        border: 0;
+        background: transparent;
+        color: #2563eb;
+        padding: 0;
+        margin-right: 8px;
+      }
+      .danger { color: #dc2626; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>项目管理（简化版）</h1>
+      <div class="card">
+        <div class="tools">
+          <input id="keyword" placeholder="搜索项目名称/负责人" />
+          <select id="status">
+            <option value="all">全部状态</option>
+            <option value="planning">规划中</option>
+            <option value="active">进行中</option>
+            <option value="blocked">阻塞</option>
+            <option value="done">已完成</option>
+          </select>
+          <button id="addBtn">新建项目</button>
+        </div>
+        <div class="stats" id="stats"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>项目</th>
+              <th>负责人</th>
+              <th>状态</th>
+              <th>进度</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      const statusText = {
+        planning: "规划中",
+        active: "进行中",
+        blocked: "阻塞",
+        done: "已完成"
+      };
+
+      const flow = ["planning", "active", "blocked", "done"];
+
+      const list = [
+        { id: 1, name: "供应链协同平台", owner: "王琳", status: "active", progress: 72 },
+        { id: 2, name: "移动端体验升级", owner: "陈晨", status: "planning", progress: 24 },
+        { id: 3, name: "营销自动化中台", owner: "赵一凡", status: "blocked", progress: 46 },
+        { id: 4, name: "成本核算系统改造", owner: "李青", status: "done", progress: 100 }
+      ];
+
+      const keywordEl = document.getElementById("keyword");
+      const statusEl = document.getElementById("status");
+      const statsEl = document.getElementById("stats");
+      const tbodyEl = document.getElementById("tbody");
+      const addBtn = document.getElementById("addBtn");
+
+      function getFiltered() {
+        const key = keywordEl.value.trim().toLowerCase();
+        return list.filter((item) => {
+          const hitKey = !key || item.name.toLowerCase().includes(key) || item.owner.toLowerCase().includes(key);
+          const hitStatus = statusEl.value === "all" || item.status === statusEl.value;
+          return hitKey && hitStatus;
+        });
+      }
+
+      function render() {
+        const rows = getFiltered();
+        const activeCount = rows.filter((x) => x.status === "active").length;
+        statsEl.textContent = `共 ${rows.length} 个项目，进行中 ${activeCount} 个`;
+
+        if (!rows.length) {
+          tbodyEl.innerHTML = `<tr><td colspan="5" style="color:#667085;text-align:center;">没有匹配项目</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = rows.map((item) => `
+          <tr>
+            <td>${item.name}</td>
+            <td>${item.owner}</td>
+            <td><span class="tag ${item.status}">${statusText[item.status]}</span></td>
+            <td>${item.progress}%</td>
+            <td>
+              <button class="link-btn" data-act="toggle" data-id="${item.id}">切换状态</button>
+              <button class="link-btn danger" data-act="del" data-id="${item.id}">删除</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      keywordEl.addEventListener("input", render);
+      statusEl.addEventListener("change", render);
+
+      addBtn.addEventListener("click", () => {
+        const name = window.prompt("输入项目名称");
+        if (!name) return;
+        const owner = window.prompt("输入负责人", "未指定") || "未指定";
+        list.unshift({
+          id: Date.now(),
+          name: name.trim(),
+          owner: owner.trim(),
+          status: "planning",
+          progress: 0
+        });
+        render();
+      });
+
+      tbodyEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-act]");
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const idx = list.findIndex((x) => x.id === id);
+        if (idx < 0) return;
+
+        if (btn.dataset.act === "toggle") {
+          const next = flow[(flow.indexOf(list[idx].status) + 1) % flow.length];
+          list[idx].status = next;
+          render();
+          return;
+        }
+
+        if (btn.dataset.act === "del" && window.confirm(`确认删除「${list[idx].name}」?`)) {
+          list.splice(idx, 1);
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
